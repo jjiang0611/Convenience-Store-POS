@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+
+# PyInstaller output (build.bat is the source of truth, not the generated .spec)
+build/
+dist/
+*.spec
+
+# Files the app creates where it runs: sales data must never be committed by accident
+Ftransactions.json
+transactions.json
+last_backup.json
+transactions_backup_*.json
+financial_report_*.pdf
+
+# Product list and stock counts the app writes where it runs (shop data, not code)
+products.csv
+products.csv.tmp
+products.previous.csv
+products_backup_*.csv

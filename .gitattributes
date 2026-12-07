@@ -1,0 +1,4 @@
+# Batch files must have Windows line endings or cmd.exe can mis-handle labels (goto).
+*.bat text eol=crlf
+# The quick-start text is read in Notepad on Windows.
+packaging/*.txt text eol=crlf

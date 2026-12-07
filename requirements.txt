@@ -1,0 +1,5 @@
+# Packages the app needs to run (Windows). build.bat installs these.
+pyserial
+python-escpos
+pywin32
+reportlab

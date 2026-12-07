@@ -1,0 +1,67 @@
+Example POS - quick start
+====================
+
+WHAT YOU HAVE
+  Example POS.exe is the whole program in ONE file. There is nothing else to install:
+  no Python and no extra packages.
+
+TO RUN IT
+  1. Make a folder for the register, for example  C:\POS  and copy Example POS.exe into it.
+     Do NOT put it in C:\Program Files: the program saves its data in the folder it is
+     started from, and Windows would refuse to let it.
+  2. Double-click Example POS.exe. The first start takes a few seconds.
+  3. Windows may say "Windows protected your PC" because the file is not digitally
+     signed. Click "More info", then "Run anyway".
+
+WHAT THE REGISTER NEEDS
+  Computer:          64-bit Windows 10 or 11.
+  Customer display:  CD-7220 connected as COM3 (9600 baud) with its USB-serial driver
+                     installed. If it is not found the program still works, just without
+                     the display.
+  Receipt printer:   installed in Windows with the exact name  EPSON PRINTER100
+                     (cash drawer connected through the printer).
+  Barcode scanner:   OPTIONAL. A USB scanner that works like a keyboard (it types the digits,
+                     then Enter). Plug it in; no driver is needed. Scan with the register
+                     window open. The first scan of a new product asks for its price; the name
+                     is looked up on the internet (internet connection needed for that only).
+                     Without a scanner: press "Products & Stock", pick a product and press
+                     "Add to Cart", or type a price. Products do not need a barcode.
+  Stock in cases:    a new product asks how many units fit in a case. When a delivery comes
+                     in ("Add Stock") you only type the number of cases.
+  Broken stock:      "Remove Stock" takes destroyed units (or cases) out of stock and records
+                     the reason. Every number box shows its unit (units, cases, $).
+  PDF viewer:        any, for the printed reports.
+
+YOUR DATA
+  Saved next to Example POS.exe, in the same folder:
+    Ftransactions.json                  every sale
+    last_backup.json                    which month was last saved, and when
+    transactions_backup_YYYY-MM.json    the monthly backup
+    financial_report_....pdf            reports: sales by month and by week, then every sale
+    products.csv                        your products, prices and stock counts
+    products.previous.csv               the products file from before the last change
+    products_backup_YYYY-MM.csv         the monthly backup of the products
+    stock_removed.csv                   the record of destroyed or lost stock (Remove Stock)
+    stock_removed_backup_YYYY-MM.csv    its monthly backup
+  Copy these somewhere safe regularly. Always start the program from the same folder,
+  otherwise it starts with empty data.
+
+MONTHLY SAVE
+  Once a month the program saves a backup of the sales and products and a PDF report.
+  It does this at start-up, and also by itself in the first minute of a new month if
+  the program is left open. While it is open this happens silently: look at the top of
+  the window for "Last monthly save: <date>" (red text means it failed and will retry).
+
+UPDATING
+  Close the program, replace Example POS.exe with the new one, and keep all the other
+  files in the folder.
+
+IF SOMETHING DOES NOT WORK
+  There is no console window, so error messages are not shown on screen.
+  - Customer display stays dark or shows garbage: press "Restart Display" (lower left
+    corner). If it says "not found", check in Device Manager that the display is on COM3.
+  - Receipt does not print: check the printer name in Windows is exactly
+    EPSON PRINTER100.
+  - "Already Running": the program is already open (look in the taskbar). Only one
+    copy can run at a time.
+  - Nothing opens: tell whoever maintains the program which Windows version you have.
