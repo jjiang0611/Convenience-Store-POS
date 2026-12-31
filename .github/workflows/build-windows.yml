@@ -43,6 +43,81 @@ jobs:
       - name: Check the build (64-bit GUI program, required libraries and data bundled)
         run: python packaging/check_bundle.py "dist/Example POS.exe" --windows
 
+      - name: Check Windows printing (list COM ports and printers, print to Microsoft Print to PDF)
+        # Uses the app's own code on real Windows: importing the file defines everything but does
+        # not start the app. Nothing here can wait on a window: the PDF printer is given a file
+        # name (so no "Save as" window), the printing has a time limit, and so does the step.
+        timeout-minutes: 5
+        env:
+          PYTHONIOENCODING: utf-8
+        run: |
+          $script = Join-Path $env:RUNNER_TEMP "check_printing.py"
+          @'
+          import importlib.util, os, sys, threading, time
+
+          def fail(message):
+              print("::error::" + message, flush=True)
+              os._exit(1)
+
+          src = os.path.join(os.environ["GITHUB_WORKSPACE"], "FDisplay 8-27-26.py")
+          spec = importlib.util.spec_from_file_location("pos", src)
+          pos = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(pos)
+          if pos.win32print is None:
+              fail("pywin32 (win32print) could not be imported")
+
+          ports = pos.list_serial_ports()
+          print("COM ports:", ports or "none")
+          printers = pos.list_printers()
+          print("Printers, in the order the app offers them:")
+          for name in printers:
+              print(f"  {name}   (Windows reports: {pos.printer_problem(name) or 'ready'};"
+                    f" makes files, not paper: {pos.is_paperless_printer(name)})")
+
+          pdf = "Microsoft Print to PDF"
+          if pdf not in printers:
+              print(f"::notice::'{pdf}' is not installed on this runner: the Windows printing check was skipped.")
+              sys.exit(0)
+
+          out = os.path.join(os.environ["RUNNER_TEMP"], "example-pos-print-check.pdf")
+          if os.path.exists(out):
+              os.remove(out)
+          sale = {"products": [{"name": "Cola 12 oz", "price": 1.25, "qty": 2},
+                               {"name": "Organic Extra Virgin Olive Oil Cold Pressed 1 Liter", "price": 12.99, "qty": 1}],
+                  "total_amount": 15.49}
+          lines = (pos.printer_test_lines(pdf, "text", 42) + [""]
+                   + "".join(pos.fit_to_width(pos.receipt_chunks(sale), 42)).splitlines())
+          result = {}
+
+          def work():
+              try:
+                  pos.print_text_lines(pdf, lines, output_file=out, chars=42)
+                  result["done"] = True
+              except BaseException as e:
+                  result["error"] = repr(e)
+
+          worker = threading.Thread(target=work, daemon=True)
+          worker.start()
+          worker.join(120)
+          if worker.is_alive():
+              fail("print_text_lines did not finish within 120 seconds (a window may be waiting)")
+          if "error" in result:
+              fail("print_text_lines failed: " + result["error"])
+          deadline = time.time() + 60          # the print spooler writes the file just after the job ends
+          while time.time() < deadline and not (os.path.exists(out) and os.path.getsize(out) > 0):
+              time.sleep(1)
+          if not os.path.exists(out) or os.path.getsize(out) == 0:
+              fail(f"Microsoft Print to PDF did not create {out}")
+          with open(out, "rb") as f:
+              head = f.read(5)
+          print(f"Printed {len(lines)} lines to {out}: {os.path.getsize(out)} bytes, starting {head!r}")
+          if head != b"%PDF-":
+              fail("the file Microsoft Print to PDF made is not a PDF")
+          print("Windows printing (GDI, through pywin32) works.")
+          '@ | Set-Content -Path $script -Encoding utf8
+          python $script
+          exit $LASTEXITCODE
+
       - name: Start it and wait for its window
         run: |
           $exe = (Resolve-Path "dist/Example POS.exe").Path

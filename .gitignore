@@ -18,3 +18,11 @@ products.csv
 products.csv.tmp
 products.previous.csv
 products_backup_*.csv
+
+# The error log the app writes where it runs
+pos_errors.log
+pos_errors.log.*
+
+# Claude Code subagent working copies
+.claude/worktrees/
+sim_data/
